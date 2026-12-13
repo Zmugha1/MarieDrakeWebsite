@@ -23,3 +23,4 @@
 .drake-bs .vegas-timer-progress{height:100%;width:0;background:#fff;animation:drake-bs-timer linear infinite}
 @keyframes drake-bs-timer{from{width:0}to{width:100%}}
 @media (prefers-reduced-motion:reduce){.drake-bs .drake-bs-slide{animation:none}.drake-bs .drake-bs-slide:first-child{opacity:1}.drake-bs .vegas-timer{display:none}}
+.form-disclaimer{font-size:.8rem;line-height:1.45;margin:0 0 .75em;color:#3a3a3a;background:#fff;padding:.55em .75em}

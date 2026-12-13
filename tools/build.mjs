@@ -85,7 +85,12 @@ function cleanDoc($, styles) {
     $(el).attr('style', $(el).attr('style').replace(/https?:\/\/(www\.)?thedrakelawfirm\.com/gi, ''));
   });
   convertForms($);
+  polishPage($);
 }
+
+const SOURCE_FIELDS = ['campaign_url', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'msclkid'];
+const DISCLAIMER = '<p class="form-disclaimer">Submitting this form does not create an attorney-client relationship. Please do not include confidential information.</p>';
+const LOGO_ALT = 'Divorce and Family Law Attorney in Golden & Lakewood, CO';
 
 // Fluent Forms become Netlify forms with the same fields and look.
 function convertForms($) {
@@ -94,10 +99,46 @@ function convertForms($) {
     const id = (f.attr('id') || '').replace('fluentform_', '') || 'x';
     const name = `contact-form-${id}`;
     f.attr({ name, method: 'POST', action: '/thank-you/', 'data-netlify': 'true', 'netlify-honeypot': 'company' });
-    f.find('input[name^="_"], input[name="__fluent_form_embded_post_id"], input[name="submission_date"]').remove();
+    f.find('input[name^="_"], input[name="__fluent_form_embded_post_id"], input[name="submission_date"], input[name="submission_page"], input[name="user_ip"], input[name="user_browser"], input[name="user_device"]').remove();
     f.prepend(`<input type="hidden" name="form-name" value="${name}"><p hidden><label>Leave empty <input name="company"></label></p><input type="hidden" name="page" value="">`);
+    // Snapshots that already carry the source fields keep them. The rest get the same empty set.
+    if (!f.find('input[name="utm_source"]').length) {
+      const fields = SOURCE_FIELDS.map((n) => `<input type="hidden" name="${n}" value="">`).join('');
+      const inline = f.find('.ff-form-inline-style').first();
+      if (inline.length) inline.after(fields);
+      else f.find('.ff_submit_btn_wrapper').first().before(fields);
+    }
+    const submit = f.find('.ff_submit_btn_wrapper').first();
+    if (submit.length && !f.find('.form-disclaimer').length) submit.prepend(DISCLAIMER);
     f.find('[aria-required]').attr('required', '');
   });
+}
+
+// The saved pages still have the WordPress logo alt with a blank city, and a few headings have an empty span.
+function polishPage($) {
+  $('img.custom-logo, img.wp-image-17').attr('alt', LOGO_ALT);
+  $('h1 span').each((_, el) => {
+    const s = $(el);
+    if (!s.text().trim() && s.children().length === 0) s.remove();
+  });
+}
+
+// Pool numbers and the blank second city in body copy. The logo alt is set in polishPage.
+// Golden's published office line stays: (720) 679-8813, +1-720-679-8813, and +17206798813.
+// A 720 inside a longer digit run (image names) stays too. Plain 720-679-8813 in articles does not.
+const POOL = String.raw`(?<![0-9])(?:\+?1[\s\-.]?)?(?:\(720\)|720)(?:%20|[\s\-.])?\d{3}(?:%20|[\s\-.])?\d{4}(?![0-9])`;
+const GOLDEN_LINES = ['(720) 679-8813', '+1-720-679-8813', '+17206798813'];
+function fixCopy(html) {
+  html = html.replaceAll('Golden and ,', 'Golden and Lakewood,');
+  GOLDEN_LINES.forEach((line, i) => { html = html.replaceAll(line, `%%GOLDEN${i}%%`); });
+  html = html.replace(new RegExp('tel:' + POOL, 'gi'), 'tel:+13032618111');
+  html = html.replace(/tel:\(303\)(?:%20|\s)261-8111/g, 'tel:+13032618111');
+  html = html.replace(/tel:3032618111/g, 'tel:+13032618111');
+  html = html.replace(/tel:303\.261\.8111/g, 'tel:+13032618111');
+  html = html.replaceAll('tel:303-261-8111&quot;', 'tel:+13032618111');
+  html = html.replace(new RegExp(POOL, 'g'), '303-261-8111');
+  GOLDEN_LINES.forEach((line, i) => { html = html.replaceAll(`%%GOLDEN${i}%%`, line); });
+  return html;
 }
 
 // ---------- head ----------
@@ -368,10 +409,10 @@ ${head.meta}
 ${body}
 <!--A11Y-->
 <script src="/assets/site.js" defer></script>
-</body>
+<!--CALLRAIL--></body>
 </html>
 `;
-  return { html, styles, cssUrls, elementorId: item.id };
+  return { html: fixCopy(html), styles, cssUrls, elementorId: item.id };
 }
 
 // ---------- main ----------
@@ -415,7 +456,11 @@ for (const item of todo) {
 const { sharedCss, pageCss, report } = await buildCss(ROOT, pages);
 mkdirSync(join(SITE, 'assets'), { recursive: true });
 const sliderCounts = new Set(pages.flatMap((p) => [...p.html.matchAll(/drake-bs-(\d+)"/g)].map((x) => Number(x[1]))));
-writeFileSync(join(SITE, 'assets', 'site.css'), sharedCss + read(join(ROOT, 'tools', 'assets', 'extra.css')) + sliderCss(sliderCounts));
+const extra = read(join(ROOT, 'tools', 'assets', 'extra.css'));
+const discAt = extra.lastIndexOf('.form-disclaimer');
+const extraMain = discAt === -1 ? extra : extra.slice(0, discAt);
+const extraDisc = discAt === -1 ? '' : extra.slice(discAt);
+writeFileSync(join(SITE, 'assets', 'site.css'), sharedCss + extraMain + sliderCss(sliderCounts) + (extraDisc ? `\n${extraDisc}` : ''));
 cpSync(join(ROOT, 'tools', 'assets', 'vegas-overlay-01.png'), join(SITE, 'assets', 'vegas-overlay-01.png'));
 cpSync(join(ROOT, 'tools', 'assets', 'site.js'), join(SITE, 'assets', 'site.js'));
 const partial = (n) => read(join(ROOT, 'tools', 'partials', n));
@@ -426,7 +471,9 @@ for (const p of pages) {
     .replace('<!--PAGE-CSS-->', css ? `<style>${css}</style>` : '')
     .replace('<!--ANALYTICS-HEAD-->', PRODUCTION ? partial('analytics-head.html') : '<meta name="robots" content="noindex, nofollow">')
     .replace('<!--ANALYTICS-BODY-->', PRODUCTION ? partial('analytics-body.html') : '')
-    .replace('<!--A11Y-->', partial('a11y.html') + (p.html.includes('wpgb-facet') ? `<script type="application/json" id="drake-faq-index">${JSON.stringify(faqIndex(ctx.faqs)).replace(/</g, '\\u003c')}</script>` : ''));
+    .replace('<!--A11Y-->', partial('a11y.html') + (p.html.includes('wpgb-facet') ? `<script type="application/json" id="drake-faq-index">${JSON.stringify(faqIndex(ctx.faqs)).replace(/</g, '\\u003c')}</script>` : ''))
+    .replace('<!--CALLRAIL-->', partial('callrail.html'));
+  html = fixCopy(html);
   if (!PRODUCTION) html = html.replace(/<meta name="robots" content="(?!noindex, nofollow)[^"]*">\n?/g, '');
   const out = p.item.path === '/' ? join(SITE, 'index.html') : join(SITE, p.item.path, 'index.html');
   mkdirSync(dirname(out), { recursive: true });

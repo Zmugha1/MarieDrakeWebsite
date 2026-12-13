@@ -170,8 +170,65 @@
     if (tpl && holder) render();
   }
 
-  // Forms: record which page the message came from
-  $$('form[data-netlify] input[name="page"]').forEach(function (i) { i.value = location.pathname; });
+  // Forms: keep the first page of the session, then fill each Netlify form
+  var ALLOW = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'msclkid'];
+  var cleanSrc = function (raw) {
+    return String(raw == null ? '' : raw).replace(/[^A-Za-z0-9._\-~+% ]/g, '').slice(0, 200);
+  };
+  var readParams = function () {
+    var out = {};
+    var q = location.search;
+    if (q.charAt(0) === '?') q = q.slice(1);
+    if (!q) return out;
+    q.split('&').forEach(function (pair) {
+      if (!pair) return;
+      var eq = pair.indexOf('=');
+      var key = eq < 0 ? pair : pair.slice(0, eq);
+      if (ALLOW.indexOf(key) < 0) return;
+      var val = cleanSrc(eq < 0 ? '' : pair.slice(eq + 1));
+      if (val && !out[key]) out[key] = val;
+    });
+    return out;
+  };
+  var referrerHost = function () {
+    if (!document.referrer) return '';
+    try { return new URL(document.referrer).hostname || ''; } catch (e) { return ''; }
+  };
+  var current = readParams();
+  var src = { params: current, landing: location.pathname, referrer: referrerHost() };
+  try {
+    var saved = sessionStorage.getItem('dlf_src');
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') src = parsed;
+    } else {
+      sessionStorage.setItem('dlf_src', JSON.stringify(src));
+    }
+  } catch (e) {
+    src = { params: current, landing: location.pathname, referrer: referrerHost() };
+  }
+  var storedParams = (src && src.params && typeof src.params === 'object') ? src.params : {};
+  $$('form[data-netlify]').forEach(function (form) {
+    var set = function (name, value) {
+      var input = form.querySelector('input[name="' + name + '"]');
+      if (!input) return;
+      input.value = value == null ? '' : String(value);
+    };
+    set('page', location.pathname);
+    ALLOW.forEach(function (key) { set(key, cleanSrc(storedParams[key] || '')); });
+    var landing = (src && typeof src.landing === 'string') ? src.landing : '';
+    var qmark = landing.indexOf('?');
+    if (qmark >= 0) landing = landing.slice(0, qmark);
+    var hash = landing.indexOf('#');
+    if (hash >= 0) landing = landing.slice(0, hash);
+    set('campaign_url', landing);
+    var ref = (src && typeof src.referrer === 'string') ? src.referrer : '';
+    if (ref.indexOf('/') >= 0 || ref.indexOf(':') >= 0) {
+      try { ref = new URL(ref.indexOf('://') >= 0 ? ref : ('https://' + ref)).hostname || ''; }
+      catch (e2) { ref = ''; }
+    }
+    set('http_referer', ref);
+  });
 
   // Accessibility toolbar
   var bar = d.getElementById('pojo-a11y-toolbar');
