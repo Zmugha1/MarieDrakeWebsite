@@ -13,6 +13,7 @@ const EXTRA_REDIRECTS = [
   ['/author/marie-drake/*', '/colorado/attorneys/marie-drake/'],
   ['/author/*', '/blog/'],
   ['/tag/*', '/blog/'],
+  ['/no-drama-divorce/', '/no-drama-divorce-2/'],
 ];
 
 // Old redirects that point at pages that no longer exist on the live site.

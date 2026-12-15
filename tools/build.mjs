@@ -98,7 +98,8 @@ function convertForms($) {
     const f = $(el);
     const id = (f.attr('id') || '').replace('fluentform_', '') || 'x';
     const name = `contact-form-${id}`;
-    f.attr({ name, method: 'POST', action: '/thank-you/', 'data-netlify': 'true', 'netlify-honeypot': 'company' });
+    const action = name === 'contact-form-5' ? '/no-drama-divorce-guide/thank-you/' : '/thank-you/';
+    f.attr({ name, method: 'POST', action, 'data-netlify': 'true', 'netlify-honeypot': 'company' });
     f.find('input[name^="_"], input[name="__fluent_form_embded_post_id"], input[name="submission_date"], input[name="submission_page"], input[name="user_ip"], input[name="user_browser"], input[name="user_device"]').remove();
     f.prepend(`<input type="hidden" name="form-name" value="${name}"><p hidden><label>Leave empty <input name="company"></label></p><input type="hidden" name="page" value="">`);
     // Snapshots that already carry the source fields keep them. The rest get the same empty set.
@@ -350,8 +351,30 @@ const FIRM_SCHEMA = {
 
 // ---------- page assembly ----------
 
+const GUIDE_PATH = '/no-drama-divorce-guide/thank-you/';
+const GUIDE_HEADING = 'Your No Drama Divorce guide is ready';
+const GUIDE_TEXT = 'Thank you for requesting "Five Things To Consider For A No Drama Divorce." Download it below. If you would like to talk with us about your situation, call (303) 261-8111.';
+
+// Same shell as /thank-you/. Only the message and the download button change.
+function applyGuideThanks($) {
+  $('head title').text(`${GUIDE_HEADING} - The Drake Law Firm, PC`);
+  $('link[rel=canonical]').attr('href', ORIGIN + GUIDE_PATH);
+  $('meta[property="og:url"]').attr('content', ORIGIN + GUIDE_PATH);
+  $('meta[property="og:title"]').attr('content', `${GUIDE_HEADING} - The Drake Law Firm, PC`);
+  $('meta[property="og:description"]').attr('content', GUIDE_TEXT);
+  $('meta[name=description]').attr('content', GUIDE_TEXT);
+  const robots = $('meta[name=robots]');
+  if (robots.length) robots.attr('content', 'noindex, nofollow');
+  else $('head').append('<meta name="robots" content="noindex, nofollow">');
+  $('h1.entry-title, h1.elementor-heading-title').text(GUIDE_HEADING);
+  $('.elementor-widget-text-editor .elementor-widget-container').first().html(`<p>${GUIDE_TEXT}</p>`);
+  const btn = $('.elementor-widget-button a.elementor-button').first();
+  btn.attr({ href: '/files/No-Drama-Divorce-Guide.pdf', target: '_blank', rel: 'noopener' });
+  btn.find('.elementor-button-text').text('Download the guide');
+}
+
 function render(item, ctx, listing) {
-  let file = snapshotFile(listing ? listing.base : item.path);
+  let file = item.guideDownload ? join(SNAP, 'thank-you.html') : snapshotFile(listing ? listing.base : item.path);
   let sample = null;
   if (item.type !== 'page') {
     file = join(SNAP, item.type === 'post' ? POST_SAMPLE : FAQ_SAMPLE);
@@ -377,6 +400,7 @@ function render(item, ctx, listing) {
     if (qa.length) $('head').append(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa }).replace(/</g, '\\u003c')}</script>`);
   }
   if (item.path === '/') $('head').append(`<script type="application/ld+json">${JSON.stringify(FIRM_SCHEMA)}</script>`);
+  if (item.guideDownload) applyGuideThanks($);
   const head = headFrom($, item);
   if (listing) {
     const suffix = ` - Page ${listing.n} of ${listing.total}`;
@@ -428,6 +452,16 @@ const ctx = {
 for (const [path, file] of [['/video-faqs/', 'video-faqs.html'], ...(existsSync(join(SNAP, 'video-faqs', 'page')) ? readdirSync(join(SNAP, 'video-faqs', 'page')).filter((f) => /^\d+\.html$/.test(f)).map((f) => [`/video-faqs/page/${f.replace('.html', '')}/`, `video-faqs/page/${f}`]) : [])]) {
   if (existsSync(join(SNAP, file))) items.push({ id: 0, type: 'page', sitemap: 'video-faqs', path, title: 'Video FAQs', content: { rendered: '' }, yoast_head_json: {} });
 }
+const thanks = items.find((i) => i.path === '/thank-you/');
+if (thanks) {
+  items.push({
+    ...thanks,
+    path: GUIDE_PATH,
+    title: GUIDE_HEADING,
+    guideDownload: true,
+    yoast_head_json: { ...(thanks.yoast_head_json || {}), robots: { index: 'noindex', follow: 'nofollow' } },
+  });
+}
 const todo = ONLY.length ? items.filter((i) => ONLY.includes(i.path)) : items;
 
 if (!ONLY.length && existsSync(SITE)) {
@@ -463,6 +497,7 @@ const extraDisc = discAt === -1 ? '' : extra.slice(discAt);
 writeFileSync(join(SITE, 'assets', 'site.css'), sharedCss + extraMain + sliderCss(sliderCounts) + (extraDisc ? `\n${extraDisc}` : ''));
 cpSync(join(ROOT, 'tools', 'assets', 'vegas-overlay-01.png'), join(SITE, 'assets', 'vegas-overlay-01.png'));
 cpSync(join(ROOT, 'tools', 'assets', 'site.js'), join(SITE, 'assets', 'site.js'));
+cpSync(join(ROOT, 'tools', 'assets', 'files'), join(SITE, 'files'), { recursive: true });
 const partial = (n) => read(join(ROOT, 'tools', 'partials', n));
 
 for (const p of pages) {
