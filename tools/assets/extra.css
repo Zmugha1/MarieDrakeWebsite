@@ -49,6 +49,10 @@
 
 h2.entry-title{display:var(--page-title-display)}
 
+/* Trustindex Poppins no longer loads. Reviews use the body face. */
+.ti-widget.ti-goog .ti-widget-container,
+.ti-widget.ti-goog .ti-widget-container *{font-family:'Open Sans',sans-serif}
+
 /* Saved Google reviews. Cards wrap: three across from 768px, one on a phone. */
 .ti-widget.ti-goog .ti-reviews-container-wrapper{flex-wrap:wrap;overflow:visible;height:auto}
 .ti-widget.ti-goog .ti-controls{display:none}
