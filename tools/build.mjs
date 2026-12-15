@@ -373,6 +373,17 @@ function applyGuideThanks($) {
   btn.find('.elementor-button-text').text('Download the guide');
 }
 
+// The reviews widget is saved at height 0 for a script that is no longer on the page.
+function showSavedReviews($) {
+  $('.ti-widget').each((_, el) => {
+    const widget = $(el);
+    if (/height:\s*0/.test(widget.attr('style') || '')) widget.removeAttr('style');
+    widget.find('.ti-date').each((__, date) => {
+      if (!$(date).text().replace(/\s+/g, '')) $(date).remove();
+    });
+  });
+}
+
 // A wide table scrolls inside this box. The page itself stays within the screen.
 function wrapContentTables($) {
   $('table').each((_, el) => {
@@ -443,6 +454,7 @@ function render(item, ctx, listing) {
   cleanDoc($, styles);
   if (item.path === '/faqs/') fillFaqVideos($);
   wrapContentTables($);
+  showSavedReviews($);
   const body = $('#page').length ? $.html($('#page')) : $('body').html();
   const html = `<!doctype html>
 <html lang="en-US">
