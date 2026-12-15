@@ -373,6 +373,24 @@ function applyGuideThanks($) {
   btn.find('.elementor-button-text').text('Download the guide');
 }
 
+// FAQ page: the saved widget left an empty grid and a script. Cards are static,
+// and the existing lightbox opens them.
+function fillFaqVideos($) {
+  const box = $('#yt-videos');
+  if (!box.length) return;
+  const file = join(ROOT, 'content', 'faq-videos.json');
+  if (!existsSync(file)) return;
+  const videos = JSON.parse(read(file));
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const cards = videos.map((v) => {
+    const url = `https://www.youtube.com/watch?v=${v.id}`;
+    const title = esc(v.title || '');
+    return `<a class="video-card" href="${url}" data-elementor-lightbox-video="${url}"><img class="video-thumb" alt="${title}" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg"><span class="video-title">${title}</span></a>`;
+  }).join('\n');
+  box.html(cards);
+  $('#yt-lightbox').remove();
+}
+
 function render(item, ctx, listing) {
   let file = item.guideDownload ? join(SNAP, 'thank-you.html') : snapshotFile(listing ? listing.base : item.path);
   let sample = null;
@@ -414,6 +432,7 @@ function render(item, ctx, listing) {
   $('head style').each((_, el) => styles.push($(el).html()));
   const bodyClass = ($('body').attr('class') || '').split(/\s+/).filter((c) => /^(ast-|elementor-|page|single|wp-child|wp-theme|home|blog|post|archive|ehf)/.test(c)).join(' ');
   cleanDoc($, styles);
+  if (item.path === '/faqs/') fillFaqVideos($);
   const body = $('#page').length ? $.html($('#page')) : $('body').html();
   const html = `<!doctype html>
 <html lang="en-US">
