@@ -51,6 +51,7 @@ h2.entry-title{display:var(--page-title-display)}
 
 /* Saved Google reviews. Cards wrap: three across from 768px, one on a phone. */
 .ti-widget.ti-goog .ti-reviews-container-wrapper{flex-wrap:wrap;overflow:visible;height:auto}
+.ti-widget.ti-goog .ti-controls{display:none}
 /* Hidden source tooltips. The saved rule uses display:inline-block !important, and the box sticks out of the page. */
 .ti-widget.ti-goog .ti-verified-tooltip{display:none!important}
 @media (max-width:767px){
