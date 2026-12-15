@@ -373,6 +373,27 @@ function applyGuideThanks($) {
   btn.find('.elementor-button-text').text('Download the guide');
 }
 
+function fixHeadings($, item) {
+  if (item.path === '/careers/') {
+    $('h2.elementor-heading-title').each((_, el) => {
+      if ($(el).text().replace(/\s+/g, ' ').trim() === 'Join Our Team') el.name = 'h1';
+    });
+  }
+  // The theme title is a second visible h1 on these pages. The Elementor heading stays the h1.
+  if (['/all-forms/', '/thank-you/', '/thank-you-zip/', '/no-drama-divorce-guide/thank-you/'].includes(item.path)) {
+    $('h1.entry-title').each((_, el) => { el.name = 'h2'; });
+  }
+  // This pasted heading repeats the page title and it is visible in the article, so it is an h2.
+  if (item.path === '/do-you-need-a-prenup/') {
+    $('h1.PDq2pG_selectionAnchorContainer').each((_, el) => { el.name = 'h2'; });
+  }
+  if (item.path === '/marie-drake-goes-on-community-chats-with-kaitlin-nares/') {
+    $('h1.elementor-heading-title').each((_, el) => {
+      if (/our founder/i.test($(el).text())) el.name = 'h2';
+    });
+  }
+}
+
 // The reviews widget is saved at height 0 for a script that is no longer on the page.
 function showSavedReviews($) {
   $('.ti-widget').each((_, el) => {
@@ -455,6 +476,7 @@ function render(item, ctx, listing) {
   if (item.path === '/faqs/') fillFaqVideos($);
   wrapContentTables($);
   showSavedReviews($);
+  fixHeadings($, item);
   const body = $('#page').length ? $.html($('#page')) : $('body').html();
   const html = `<!doctype html>
 <html lang="en-US">

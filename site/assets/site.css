@@ -48,6 +48,8 @@ address,body,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,html,iframe,legend,li,ol,p,pre
 .elementor-widget-theme-post-content th,
 .elementor-widget-theme-post-content td{overflow-wrap:normal}
 
+h2.entry-title{display:var(--page-title-display)}
+
 /* Saved Google reviews. Cards wrap: three across from 768px, one on a phone. */
 .ti-widget.ti-goog .ti-reviews-container-wrapper{flex-wrap:wrap;overflow:visible;height:auto}
 /* Hidden source tooltips. The saved rule uses display:inline-block !important, and the box sticks out of the page. */
