@@ -24,3 +24,4 @@ address,body,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,html,iframe,legend,li,ol,p,pre
 @keyframes drake-bs-timer{from{width:0}to{width:100%}}
 @media (prefers-reduced-motion:reduce){.drake-bs .drake-bs-slide{animation:none}.drake-bs .drake-bs-slide:first-child{opacity:1}.drake-bs .vegas-timer{display:none}}
 @keyframes drake-bs-2{0%{opacity:0}10.00%{opacity:1}50.00%{opacity:1}60.00%{opacity:0}100%{opacity:0}}.drake-bs-2 .drake-bs-slide{animation-name:drake-bs-2}
+.form-disclaimer{font-size:.8rem;line-height:1.45;margin:0 0 .75em;color:#3a3a3a;background:#fff;padding:.55em .75em}
