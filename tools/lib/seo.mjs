@@ -8,12 +8,28 @@ const rel = (u) => (u || '').replace(/^https?:\/\/(www\.)?thedrakelawfirm\.com/i
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const text = (html) => cheerio.load(html || '').text().replace(/\s+/g, ' ').trim();
 
-// Old tag and author archives. No page links to them; Google has them from the old sitemap.
+// Addresses that have no page of their own. /category/news/* stays above /category/*.
 const EXTRA_REDIRECTS = [
   ['/author/marie-drake/*', '/colorado/attorneys/marie-drake/'],
   ['/author/*', '/blog/'],
   ['/tag/*', '/blog/'],
   ['/no-drama-divorce/', '/no-drama-divorce-2/'],
+  ['/no-drama-divorce', '/no-drama-divorce-2/'],
+  ['/family-law/divorce/', '/colorado/divorce/'],
+  ['/family-law/child-custody/', '/colorado/child-custody/'],
+  ['/family-law/adoption/', '/colorado/adoption/'],
+  ['/contact/', '/contact-us/'],
+  ['/home/', '/'],
+  ['/home', '/'],
+  ['/video-faqs-test/reasons-to-consider-a-prenup-if-youre-getting-married/', '/video-faqs/reasons-to-consider-a-prenup-if-youre-getting-married/'],
+  ['/video-faqs-test/curious-about-what-colorados-standard-prenup-agreement-says/', '/video-faqs/curious-about-what-colorados-standard-prenup-agreement-says/'],
+  ['/video-faqs-test/are-you-new-to-co-parenting-looking-for-effective-ways/', '/are-you-new-to-co-parenting-looking-for-effective-ways/'],
+  ['/video-faqs-test/seeking-ways-to-maintain-a-positive-relationship-with-your-children-during-a-divorce/', '/video-faqs/seeking-ways-to-maintain-a-positive-relationship-with-your-children-during-a-divorce/'],
+  ['/video-faqs-test/curious-about-how-retirement-accounts-get-divided-up-in-a-divorce/', '/curious-about-how-retirement-accounts-get-divided-up-in-a-divorce/'],
+  ['/video-faqs-test/how-to-recognize-signs-that-your-marriage-counseling-is-or-isnt-working/', '/video-faqs/how-to-recognize-signs-that-your-marriage-counseling-is-or-isnt-working/'],
+  ['/lp/', '/'],
+  ['/category/news/*', '/news/'],
+  ['/category/*', '/blog/'],
 ];
 
 // Old redirects that point at pages that no longer exist on the live site.
@@ -40,7 +56,7 @@ export function writeRedirects(root, site) {
     sources.add(key(from));
     lines.push(`${from} ${final(next.get(key(from)))} ${r.action_code}!`);
   }
-  lines.push('', '# Tag and author archives');
+  lines.push('', '# Extra redirects');
   for (const [from, to] of EXTRA_REDIRECTS) lines.push(`${from} ${to} 301!`);
   writeFileSync(join(site, '_redirects'), lines.join('\n') + '\n');
   return { count: lines.filter((l) => / \d{3}!$/.test(l)).length, sources };

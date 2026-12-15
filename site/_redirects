@@ -63,8 +63,24 @@
 /golden-child-support/ /colorado/child-support/ 301!
 /golden-child-custody/ /colorado/child-custody/ 301!
 
-# Tag and author archives
+# Extra redirects
 /author/marie-drake/* /colorado/attorneys/marie-drake/ 301!
 /author/* /blog/ 301!
 /tag/* /blog/ 301!
 /no-drama-divorce/ /no-drama-divorce-2/ 301!
+/no-drama-divorce /no-drama-divorce-2/ 301!
+/family-law/divorce/ /colorado/divorce/ 301!
+/family-law/child-custody/ /colorado/child-custody/ 301!
+/family-law/adoption/ /colorado/adoption/ 301!
+/contact/ /contact-us/ 301!
+/home/ / 301!
+/home / 301!
+/video-faqs-test/reasons-to-consider-a-prenup-if-youre-getting-married/ /video-faqs/reasons-to-consider-a-prenup-if-youre-getting-married/ 301!
+/video-faqs-test/curious-about-what-colorados-standard-prenup-agreement-says/ /video-faqs/curious-about-what-colorados-standard-prenup-agreement-says/ 301!
+/video-faqs-test/are-you-new-to-co-parenting-looking-for-effective-ways/ /are-you-new-to-co-parenting-looking-for-effective-ways/ 301!
+/video-faqs-test/seeking-ways-to-maintain-a-positive-relationship-with-your-children-during-a-divorce/ /video-faqs/seeking-ways-to-maintain-a-positive-relationship-with-your-children-during-a-divorce/ 301!
+/video-faqs-test/curious-about-how-retirement-accounts-get-divided-up-in-a-divorce/ /curious-about-how-retirement-accounts-get-divided-up-in-a-divorce/ 301!
+/video-faqs-test/how-to-recognize-signs-that-your-marriage-counseling-is-or-isnt-working/ /video-faqs/how-to-recognize-signs-that-your-marriage-counseling-is-or-isnt-working/ 301!
+/lp/ / 301!
+/category/news/* /news/ 301!
+/category/* /blog/ 301!

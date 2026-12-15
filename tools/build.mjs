@@ -441,7 +441,8 @@ ${body}
 
 // ---------- main ----------
 
-const items = loadItems();
+// /lp/ is a leftover noindex page of dead archive links. The redirect sends it home.
+const items = loadItems().filter((item) => item.path !== '/lp/');
 const byDate = (a, b) => (a.date < b.date ? 1 : -1);
 const ctx = {
   posts: items.filter((i) => i.type === 'post').sort(byDate),
