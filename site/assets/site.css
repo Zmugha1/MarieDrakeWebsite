@@ -25,3 +25,29 @@ address,body,fieldset,figure,h1,h2,h3,h4,h5,h6,hr,html,iframe,legend,li,ol,p,pre
 @media (prefers-reduced-motion:reduce){.drake-bs .drake-bs-slide{animation:none}.drake-bs .drake-bs-slide:first-child{opacity:1}.drake-bs .vegas-timer{display:none}}
 @keyframes drake-bs-2{0%{opacity:0}10.00%{opacity:1}50.00%{opacity:1}60.00%{opacity:0}100%{opacity:0}}.drake-bs-2 .drake-bs-slide{animation-name:drake-bs-2}
 .form-disclaimer{font-size:.8rem;line-height:1.45;margin:0 0 .75em;color:#3a3a3a;background:#fff;padding:.55em .75em}
+
+/* Same pull-up as the /colorado/divorce/ hero. The saved rule uses -300px and the title sits under the menu. */
+.elementor .elementor-element.elementor-element.elementor-element-0cc8d27{margin-top:-165px}
+
+/* The related-posts row adds a negative margin that makes the grid wider than the screen. */
+@media (max-width:767px){
+  .elementor .elementor-element .uael-post-grid.uael-posts .uael-post-grid__inner{margin-left:0;margin-right:0;width:100%;max-width:100%}
+}
+
+.elementor-widget-text-editor,
+.elementor-widget-theme-post-content{overflow-wrap:anywhere}
+.elementor-widget-text-editor table,
+.elementor-widget-text-editor th,
+.elementor-widget-text-editor td,
+.elementor-widget-theme-post-content table,
+.elementor-widget-theme-post-content th,
+.elementor-widget-theme-post-content td{overflow-wrap:normal}
+
+/* drake-justify-body: body paragraphs are justified from 768px up. Remove this block to turn it off. */
+@media (min-width:768px){
+  .elementor-widget-text-editor:not(.elementor-global-3236):not(.elementor-element-371f4e4):not(.elementor-element-b026808):not(.elementor-element-f5ec287):not(.elementor-element-790e516a):not(.elementor-element-a2263d5):not(.elementor-element-1ec523f):not(.elementor-element-466681d6):not(.elementor-element-39d1866):not(.elementor-element-78a212b):not(.elementor-element-774ffee):not(.elementor-element-5f17dcc):not(.elementor-element-3e58709):not(.elementor-element-8f17b9a):not(.elementor-element-819752b):not(.elementor-element-d3cb23e):not(.elementor-element-f31460c):not(.elementor-element-dc01ca9):not(.elementor-element-47abb93):not(.elementor-element-799ede2):not(.elementor-element-2ba15a5):not(.elementor-element-4ea6610):not(.elementor-element-7459be3):not(.elementor-element-5d2ce19):not(.elementor-element-5c7f435):not(.elementor-element-bb8ed41):not(.elementor-element-be00564):not(.elementor-element-d1b3378):not(.elementor-element-de7b635):not(.elementor-element-8324af1):not(.elementor-element-65d0552):not(.elementor-element-24a5a85):not(.elementor-element-1be853b):not(.elementor-element-bfe1338):not(.elementor-element-36c6763):not(.elementor-element-c1dd47d):not(.elementor-element-03939e7):not(.elementor-element-07716f1):not(.elementor-element-3ee321a):not(.elementor-element-56fa020):not(.elementor-element-59e8adb):not(.elementor-element-5ce7c20):not(.elementor-element-778e35e1):not(.elementor-element-77fec2f):not(.elementor-element-8cde905):not(.elementor-element-c810af5):not(.elementor-element-f98cb72) p,
+  .elementor-widget-theme-post-content p{
+    text-align:justify;
+    hyphens:auto
+  }
+}
