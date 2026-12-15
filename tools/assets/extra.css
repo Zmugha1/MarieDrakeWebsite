@@ -31,7 +31,12 @@
 /* The related-posts row adds a negative margin that makes the grid wider than the screen. */
 @media (max-width:767px){
   .elementor .elementor-element .uael-post-grid.uael-posts .uael-post-grid__inner{margin-left:0;margin-right:0;width:100%;max-width:100%}
+  .wp-grid-builder .wpgb-area-top-2,
+  .wp-grid-builder .wpgb-area-bottom-1{margin-left:0;margin-right:0}
 }
+
+/* Wide content tables scroll inside their own box so the page does not move sideways. */
+.drake-table-scroll{display:block;overflow-x:auto;max-width:100%}
 
 .elementor-widget-text-editor,
 .elementor-widget-theme-post-content{overflow-wrap:anywhere}

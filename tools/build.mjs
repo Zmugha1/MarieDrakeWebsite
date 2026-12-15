@@ -373,6 +373,15 @@ function applyGuideThanks($) {
   btn.find('.elementor-button-text').text('Download the guide');
 }
 
+// A wide table scrolls inside this box. The page itself stays within the screen.
+function wrapContentTables($) {
+  $('table').each((_, el) => {
+    const table = $(el);
+    if (table.parent().is('.drake-table-scroll')) return;
+    table.wrap('<div class="drake-table-scroll"></div>');
+  });
+}
+
 // FAQ page: the saved widget left an empty grid and a script. Cards are static,
 // and the existing lightbox opens them.
 function fillFaqVideos($) {
@@ -433,6 +442,7 @@ function render(item, ctx, listing) {
   const bodyClass = ($('body').attr('class') || '').split(/\s+/).filter((c) => /^(ast-|elementor-|page|single|wp-child|wp-theme|home|blog|post|archive|ehf)/.test(c)).join(' ');
   cleanDoc($, styles);
   if (item.path === '/faqs/') fillFaqVideos($);
+  wrapContentTables($);
   const body = $('#page').length ? $.html($('#page')) : $('body').html();
   const html = `<!doctype html>
 <html lang="en-US">
